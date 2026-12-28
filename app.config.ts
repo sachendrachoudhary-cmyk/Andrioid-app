@@ -81,4 +81,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       projectId: process.env.EAS_PROJECT_ID || "de2632cd-6626-41cc-a635-562a7127e829",
     },
   },
+  updates: {
+    url: "https://u.expo.dev/de2632cd-6626-41cc-a635-562a7127e829",
+  },
+  runtimeVersion: {
+    policy: "sdkVersion",
+  },
 });
