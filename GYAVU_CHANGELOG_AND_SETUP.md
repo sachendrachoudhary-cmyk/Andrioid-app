@@ -8,7 +8,7 @@
 
 ### Workspace & Brand Cleanup
 - Removed all legacy `PREPVIA-main` backups, recovery folders, and old app files.
-- Renamed the primary codebase directory to `Gyavu/` with strict `.gitignore` protection for `.env`, `App website/.env.local`, `node_modules/`, `.expo/`, `.next/`, and `.aab`/`.apk` artifacts.
+- Renamed the primary codebase directory to `Gyavu/` with strict `.gitignore` protection for `.env`, `app-website/.env.local`, `node_modules/`, `.expo/`, `.next/`, and `.aab`/`.apk` artifacts.
 - Created GYAVU app icon, adaptive icon, splash icon, notification monochrome icon, and logo variants (`assets/images/`) plus 4 authentic documentary photographs (`welcome-student.jpg`, `mentorship-live.jpg`, `sunday-test.jpg`, `doubt-scanner.jpg`) uploaded to Cloudinary (`gyavu/brand/`).
 - Generated synthesized PCM `.wav` UI feedback sounds (`assets/sounds/tap.wav`, `success.wav`, `notify.wav`, `alert.wav`) wired across every user interaction and notification.
 
@@ -41,7 +41,7 @@
   - **118** Structured Cheat Sheets (`cheatSheetsSeed.json`)
   - **70** Cloudinary-hosted brand images & scientific chapter diagrams (`cloudinaryManifest.json`)
 
-### Next.js 15 Editorial Website, APIs & Hidden Admin (`Gyavu/App website/`)
+### Next.js 15 Editorial Website, APIs & Hidden Admin (`Gyavu/app-website/`)
 - **Public Landing Page (`/`)**: Clean editorial design (zero black/blue box backgrounds, zero star icons, zero `/admin` navbar/footer links), `SunMoonThemeToggle` in navbar, interactive Three.js orbital knowledge lattice (`HeroThreeScene.tsx`), 3D-tilted GYAVU mobile app showcase (`PhoneShowcase.tsx`), and dynamic App Download CTA backed by Admin Settings.
 - **Hidden Admin Panel (`/admin`)**: Protected by `Admin@123` / `Admin@123` verified against `admin_accounts` + `login_logs` and signed HMAC-SHA256 httpOnly cookies:
   - `/admin` — Live Supabase row counts, live Cloudinary `api.usage()`, Recharts analytics, login logs, and 2027/2028 sync status.
@@ -73,7 +73,7 @@
 - **Recommended Model:** **Google Gemini 2.5 Flash** (`gemini-2.5-flash`). It handles handwritten/printed Physics, Chemistry, Maths, and Biology equations + diagrams natively in a single multimodal call at very low latency and low cost.
 - **How to Add the Key:**
   1. Generate a free/paid API key in [Google AI Studio](https://aistudio.google.com/apikey).
-  2. Add it to `Gyavu/App website/.env.local` (for local testing) and in **Vercel → Project → Settings → Environment Variables** as:
+  2. Add it to `Gyavu/app-website/.env.local` (for local testing) and in **Vercel → Project → Settings → Environment Variables** as:
      ```env
      GEMINI_API_KEY=your_gemini_api_key_here
      ```
@@ -109,17 +109,17 @@ Right now, Screen 8 (`parent-report.tsx`) lets students send their formatted Wee
 
 1. Create a **Meta Business Portfolio** at [business.facebook.com](https://business.facebook.com) and register a dedicated GYAVU phone number in **Meta WhatsApp Cloud API** (or an India BSP like **Interakt**, **AiSensy**, or **Gupshup**).
 2. Create and get approval for a **Utility Message Template** named `gyavu_weekly_report` with variables: `{{1}}` Student Name, `{{2}}` Weekly Chapters, `{{3}}` Sunday Test Score/100, `{{4}}` All-India Rank, `{{5}}` Mentor Note.
-3. Add `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` to **Vercel Environment Variables** (already reserved in `App website/.env.example`).
-4. Add a Sunday 6:00 PM IST cron route (`/api/cron/weekly-parent-reports`) in `App website/vercel.json` that queries `profiles` where `role = 'student'` and `parent_whatsapp IS NOT NULL`, aggregates the past 7 days from `student_material_activity` and `test_attempts`, and `POST`s the template payload to `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_NUMBER_ID}/messages` for every student.
+3. Add `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` to **Vercel Environment Variables** (already reserved in `app-website/.env.example`).
+4. Add a Sunday 6:00 PM IST cron route (`/api/cron/weekly-parent-reports`) in `app-website/vercel.json` that queries `profiles` where `role = 'student'` and `parent_whatsapp IS NOT NULL`, aggregates the past 7 days from `student_material_activity` and `test_attempts`, and `POST`s the template payload to `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_NUMBER_ID}/messages` for every student.
 
 ---
 
-## 5. Deploying `App website/` to Vercel & Environment Variables
+## 5. Deploying `app-website/` to Vercel & Environment Variables
 
 1. Push the `Gyavu/` repo to GitHub (`main` branch).
 2. Go to [vercel.com/new](https://vercel.com/new) → Import `sachendrachoudhary-cmyk/Andrioid-app`.
-3. Set **Root Directory** to `App website` (important: leave Framework Preset as **Next.js**).
-4. Add ALL Environment Variables from `App website/.env.local` in **Vercel → Settings → Environment Variables** (Production + Preview):
+3. Set **Root Directory** to `app-website` (important: leave Framework Preset as **Next.js**).
+4. Add ALL Environment Variables from `app-website/.env.local` in **Vercel → Settings → Environment Variables** (Production + Preview):
    - `NEXT_PUBLIC_APP_NAME` = `GYAVU`
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -136,7 +136,7 @@ Right now, Screen 8 (`parent-report.tsx`) lets students send their formatted Wee
    - `ADMIN_SESSION_SECRET` (random 32+ char string)
    - `CRON_SECRET` (random secret for `/api/cron/refresh-materials`)
    - `GEMINI_API_KEY` (optional until Gemini AI key is added)
-5. Deploy! `App website/vercel.json` automatically enables the weekly Sunday 02:00 UTC cron `/api/cron/refresh-materials` for 2027/2028 exam updates.
+5. Deploy! `app-website/vercel.json` automatically enables the weekly Sunday 02:00 UTC cron `/api/cron/refresh-materials` for 2027/2028 exam updates.
 6. Visit `https://<your-vercel-domain>/admin` directly (no link is shown on the site) and log in with `Admin@123` / `Admin@123`.
 
 ---
@@ -145,7 +145,7 @@ Right now, Screen 8 (`parent-report.tsx`) lets students send their formatted Wee
 
 ### A. Running & Previewing on Expo Go
 1. Install **Expo Go** on Android/iOS (SDK 58 compatible).
-2. Update `EXPO_PUBLIC_API_BASE_URL` in `Gyavu/.env` to your deployed Vercel URL (or your computer's LAN IP `http://192.168.x.x:3000` while running `npm run dev` inside `App website/`).
+2. Update `EXPO_PUBLIC_API_BASE_URL` in `Gyavu/.env` to your deployed Vercel URL (or your computer's LAN IP `http://192.168.x.x:3000` while running `npm run dev` inside `app-website/`).
 3. Start Expo from `Gyavu/`:
    ```bash
    npx expo start

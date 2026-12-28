@@ -3,7 +3,7 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "GYAVU",
-  slug: "gyavu",
+  slug: "course-app",
   owner: "devapps80",
   scheme: "gyavu",
   version: "1.0.0",

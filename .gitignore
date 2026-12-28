@@ -2,15 +2,15 @@
 .env
 .env.local
 .env.*.local
-App website/.env
-App website/.env.local
-App website/.env.*.local
+app-website/.env
+app-website/.env.local
+app-website/.env.*.local
 !.env.example
-!App website/.env.example
+!app-website/.env.example
 
 # Dependencies
 node_modules/
-App website/node_modules/
+app-website/node_modules/
 
 # Expo & React Native
 .expo/
@@ -27,10 +27,10 @@ expo-env.d.ts
 *.apk
 
 # Next.js
-App website/.next/
-App website/out/
-App website/build/
-App website/next-env.d.ts
+app-website/.next/
+app-website/out/
+app-website/build/
+app-website/next-env.d.ts
 *.tsbuildinfo
 
 # Python / OS / Logs
