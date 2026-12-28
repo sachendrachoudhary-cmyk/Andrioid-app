@@ -4,7 +4,7 @@
 -- Academic Cycle: 2027-2028 (Class 11 & 12 PCMB, JEE, NEET, IISER, NEST, Dual)
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto" WITH SCHEMA extensions;
 
 -- ----------------------------------------------------------------------------
 -- Shared Utility Triggers
@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS public.admin_accounts (
 INSERT INTO public.admin_accounts (email, password_hash, role)
 VALUES (
   'Admin@123',
-  encode(digest('Admin@123', 'sha256'), 'hex'),
+  encode(extensions.digest(convert_to('Admin@123', 'UTF8'), 'sha256'), 'hex'),
   'super_admin'
 )
 ON CONFLICT (email) DO NOTHING;
@@ -118,15 +118,15 @@ RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.admin_accounts
     WHERE email = p_email
       AND (
-        password_hash = encode(digest(p_password, 'sha256'), 'hex')
-        OR password_hash = crypt(p_password, password_hash)
+        password_hash = encode(extensions.digest(convert_to(p_password, 'UTF8'), 'sha256'), 'hex')
+        OR password_hash = extensions.crypt(p_password, password_hash)
       )
   );
 $$;
