@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-manrope: "Manrope", system-ui, -apple-system, sans-serif;
+  --background: #ffffff;
+  --foreground: #011338;
+  --card: #ffffff;
+  --card-foreground: #011338;
+  --muted: #f7faf9;
+  --muted-foreground: #4c5f73;
+  --border: #dce8e4;
+  --ring: #00b79e;
+  --primary: #00b79e;
+  --primary-foreground: #ffffff;
+}
+
+.dark {
+  --background: #111313;
+  --foreground: #f2f6f5;
+  --card: #191c1c;
+  --card-foreground: #f2f6f5;
+  --muted: #1e2222;
+  --muted-foreground: #9ba9a7;
+  --border: #2a3030;
+  --ring: #00b79e;
+  --primary: #00b79e;
+  --primary-foreground: #ffffff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-manrope), Manrope, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+.editorial-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(0, 183, 158, 0.06) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(0, 183, 158, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .editorial-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(0, 183, 158, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(0, 183, 158, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}

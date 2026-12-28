@@ -1,0 +1,44 @@
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+App website/.env
+App website/.env.local
+App website/.env.*.local
+!.env.example
+!App website/.env.example
+
+# Dependencies
+node_modules/
+App website/node_modules/
+
+# Expo & React Native
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.aab
+*.apk
+
+# Next.js
+App website/.next/
+App website/out/
+App website/build/
+App website/next-env.d.ts
+*.tsbuildinfo
+
+# Python / OS / Logs
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -1,0 +1,224 @@
+{
+  "active_exam_cycle": "2027-2028",
+  "last_verified_utc": "2026-12-28T18:15:00Z",
+  "weekly_refresh_schedule": {
+    "cron_utc": "0 2 * * 0",
+    "endpoint": "/api/cron/refresh-materials",
+    "description": "Every Sunday at 02:00 UTC, probes official NCERT, CBSE, NTA, JEE Advanced, IISER IAT, and NEST portals for newly released 2027 & 2028 syllabus notices, sample papers, and past-year PDFs."
+  },
+  "cycles": [
+    {
+      "year": 2027,
+      "label": "2027 Academic & Entrance Cycle",
+      "status": "active",
+      "exams": [
+        {
+          "exam_name": "Class 11",
+          "conducting_body": "NCERT / CBSE",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "Rationalized NCERT 2026-27",
+          "tentative_window": "February – March 2027",
+          "official_endpoints": [
+            "https://ncert.nic.in/textbook.php",
+            "https://ncert.nic.in/exemplar-problems.php",
+            "https://cbseacademic.nic.in/"
+          ]
+        },
+        {
+          "exam_name": "Class 12",
+          "conducting_body": "CBSE / NCERT",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "CBSE Senior Secondary Curriculum 2026-27",
+          "tentative_window": "February – April 2027",
+          "official_endpoints": [
+            "https://cbseacademic.nic.in/SQP_CLASSXII_2024-25.html",
+            "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2024_25/Physics-SQP.pdf",
+            "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2024_25/Chemistry-SQP.pdf",
+            "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2024_25/Maths-SQP.pdf",
+            "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2024_25/Biology-SQP.pdf"
+          ]
+        },
+        {
+          "exam_name": "JEE Main",
+          "conducting_body": "National Testing Agency (NTA)",
+          "subjects": ["Physics", "Chemistry", "Mathematics"],
+          "syllabus_edition": "NTA JEE Main 2027 Rationalized NCERT + Experimental Skills",
+          "tentative_window": "Session 1: Jan 2027 | Session 2: Apr 2027",
+          "official_endpoints": [
+            "https://jeemain.nta.nic.in/",
+            "https://nta.ac.in/"
+          ]
+        },
+        {
+          "exam_name": "JEE Advanced",
+          "conducting_body": "Organizing IIT (JAB)",
+          "subjects": ["Physics", "Chemistry", "Mathematics"],
+          "syllabus_edition": "JEE Advanced 2027 Full Conceptual & Multi-Concept Syllabus",
+          "tentative_window": "May 2027 (Paper 1 & Paper 2)",
+          "official_endpoints": [
+            "https://jeeadv.ac.in/",
+            "https://jeeadv.ac.in/archive.html",
+            "https://jeeadv.ac.in/past_qps/2026_1_English.pdf",
+            "https://jeeadv.ac.in/past_qps/2026_2_English.pdf"
+          ]
+        },
+        {
+          "exam_name": "NEET",
+          "conducting_body": "National Testing Agency (NTA) / NMC",
+          "subjects": ["Physics", "Chemistry", "Biology"],
+          "syllabus_edition": "NMC NEET UG 2027 Core NCERT PCMB Syllabus",
+          "tentative_window": "First Sunday of May 2027",
+          "official_endpoints": [
+            "https://neet.nta.nic.in/",
+            "https://nta.ac.in/"
+          ]
+        },
+        {
+          "exam_name": "IISER",
+          "conducting_body": "IISER Joint Admissions Committee (IAT)",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "IISER Aptitude Test (IAT) 2027 — All 4 NCERT Class 11 & 12 Subjects",
+          "tentative_window": "May – June 2027",
+          "official_endpoints": [
+            "https://iiseradmission.in/",
+            "https://iiseradmission.in/iat"
+          ]
+        },
+        {
+          "exam_name": "NEST",
+          "conducting_body": "NISER Bhubaneswar & UM-DAE CEBS Mumbai",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "NEST 2027 Integrated 5-Year MSc Syllabus",
+          "tentative_window": "June 2027",
+          "official_endpoints": [
+            "https://www.nestexam.in/",
+            "https://www.nestexam.in/docs/27/NEST2027_Syllabus.pdf",
+            "https://www.nestexam.in/qnsans/NEST-26.pdf",
+            "https://www.nestexam.in/qnsans/NEST-25.pdf"
+          ]
+        },
+        {
+          "exam_name": "BSc-MSc Dual",
+          "conducting_body": "IISERs / NISER / IISc / Central Universities (CUET & BS-MS Dual)",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "5-Year BS-MS / Integrated MSc Foundational Science Bridge 2027",
+          "tentative_window": "May – July 2027",
+          "official_endpoints": [
+            "https://iiseradmission.in/iat",
+            "https://www.nestexam.in/",
+            "https://ncert.nic.in/exemplar-problems.php"
+          ]
+        }
+      ]
+    },
+    {
+      "year": 2028,
+      "label": "2028 Academic & Entrance Cycle",
+      "status": "upcoming_tracked",
+      "exams": [
+        {
+          "exam_name": "Class 11",
+          "conducting_body": "NCERT / CBSE",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "NCF-SE Aligned NCERT 2027-28",
+          "tentative_window": "February – March 2028",
+          "official_endpoints": [
+            "https://ncert.nic.in/textbook.php",
+            "https://ncert.nic.in/exemplar-problems.php"
+          ]
+        },
+        {
+          "exam_name": "Class 12",
+          "conducting_body": "CBSE / NCERT",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "CBSE Senior Secondary Curriculum 2027-28",
+          "tentative_window": "February – April 2028",
+          "official_endpoints": [
+            "https://cbseacademic.nic.in/",
+            "https://ncert.nic.in/textbook.php"
+          ]
+        },
+        {
+          "exam_name": "JEE Main",
+          "conducting_body": "National Testing Agency (NTA)",
+          "subjects": ["Physics", "Chemistry", "Mathematics"],
+          "syllabus_edition": "NTA JEE Main 2028",
+          "tentative_window": "Session 1: Jan 2028 | Session 2: Apr 2028",
+          "official_endpoints": [
+            "https://jeemain.nta.nic.in/",
+            "https://nta.ac.in/"
+          ]
+        },
+        {
+          "exam_name": "JEE Advanced",
+          "conducting_body": "Organizing IIT (JAB)",
+          "subjects": ["Physics", "Chemistry", "Mathematics"],
+          "syllabus_edition": "JEE Advanced 2028",
+          "tentative_window": "May 2028",
+          "official_endpoints": [
+            "https://jeeadv.ac.in/",
+            "https://jeeadv.ac.in/archive.html"
+          ]
+        },
+        {
+          "exam_name": "NEET",
+          "conducting_body": "National Testing Agency (NTA) / NMC",
+          "subjects": ["Physics", "Chemistry", "Biology"],
+          "syllabus_edition": "NMC NEET UG 2028",
+          "tentative_window": "May 2028",
+          "official_endpoints": [
+            "https://neet.nta.nic.in/",
+            "https://nta.ac.in/"
+          ]
+        },
+        {
+          "exam_name": "IISER",
+          "conducting_body": "IISER Joint Admissions Committee (IAT)",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "IISER IAT 2028",
+          "tentative_window": "May – June 2028",
+          "official_endpoints": [
+            "https://iiseradmission.in/",
+            "https://iiseradmission.in/iat"
+          ]
+        },
+        {
+          "exam_name": "NEST",
+          "conducting_body": "NISER Bhubaneswar & UM-DAE CEBS Mumbai",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "NEST 2028",
+          "tentative_window": "June 2028",
+          "official_endpoints": [
+            "https://www.nestexam.in/"
+          ]
+        },
+        {
+          "exam_name": "BSc-MSc Dual",
+          "conducting_body": "IISERs / NISER / IISc / Central Universities",
+          "subjects": ["Physics", "Chemistry", "Mathematics", "Biology"],
+          "syllabus_edition": "Integrated BS-MS & BSc-MSc Dual 2028",
+          "tentative_window": "May – July 2028",
+          "official_endpoints": [
+            "https://iiseradmission.in/iat",
+            "https://www.nestexam.in/"
+          ]
+        }
+      ]
+    }
+  ],
+  "ncert_textbook_books": [
+    { "code": "keph1", "subject": "Physics", "class_level": "11", "part": 1, "chapters": 7, "base_url": "https://ncert.nic.in/textbook/pdf/keph1" },
+    { "code": "keph2", "subject": "Physics", "class_level": "11", "part": 2, "chapters": 7, "base_url": "https://ncert.nic.in/textbook/pdf/keph2" },
+    { "code": "leph1", "subject": "Physics", "class_level": "12", "part": 1, "chapters": 8, "base_url": "https://ncert.nic.in/textbook/pdf/leph1" },
+    { "code": "leph2", "subject": "Physics", "class_level": "12", "part": 2, "chapters": 6, "base_url": "https://ncert.nic.in/textbook/pdf/leph2" },
+    { "code": "kech1", "subject": "Chemistry", "class_level": "11", "part": 1, "chapters": 6, "base_url": "https://ncert.nic.in/textbook/pdf/kech1" },
+    { "code": "kech2", "subject": "Chemistry", "class_level": "11", "part": 2, "chapters": 3, "base_url": "https://ncert.nic.in/textbook/pdf/kech2" },
+    { "code": "lech1", "subject": "Chemistry", "class_level": "12", "part": 1, "chapters": 5, "base_url": "https://ncert.nic.in/textbook/pdf/lech1" },
+    { "code": "lech2", "subject": "Chemistry", "class_level": "12", "part": 2, "chapters": 5, "base_url": "https://ncert.nic.in/textbook/pdf/lech2" },
+    { "code": "kemh1", "subject": "Mathematics", "class_level": "11", "part": 1, "chapters": 14, "base_url": "https://ncert.nic.in/textbook/pdf/kemh1" },
+    { "code": "lemh1", "subject": "Mathematics", "class_level": "12", "part": 1, "chapters": 6, "base_url": "https://ncert.nic.in/textbook/pdf/lemh1" },
+    { "code": "lemh2", "subject": "Mathematics", "class_level": "12", "part": 2, "chapters": 7, "base_url": "https://ncert.nic.in/textbook/pdf/lemh2" },
+    { "code": "kebo1", "subject": "Biology", "class_level": "11", "part": 1, "chapters": 19, "base_url": "https://ncert.nic.in/textbook/pdf/kebo1" },
+    { "code": "lebo1", "subject": "Biology", "class_level": "12", "part": 1, "chapters": 13, "base_url": "https://ncert.nic.in/textbook/pdf/lebo1" }
+  ]
+}

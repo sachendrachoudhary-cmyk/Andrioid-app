@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-28T18:42:48.103976+00:00",
+  "exam_cycle": "2027-2028",
+  "total_chapters": 118,
+  "ncert_chapters_verified": 106,
+  "ncert_chapters_total": 106,
+  "entrance_bridge_chapters": 12,
+  "total_study_materials": 590,
+  "total_pyqs": 626,
+  "total_flashcards": 472,
+  "total_practice_questions": 354,
+  "total_cheat_sheets": 118,
+  "total_cloudinary_assets": 70,
+  "total_catalog_items": 1688,
+  "total_all_records": 2230,
+  "by_subject": {
+    "Physics": 474,
+    "Chemistry": 330,
+    "Mathematics": 426,
+    "Biology": 458
+  },
+  "by_exam": {
+    "Class 11": 47,
+    "Class 12": 48,
+    "JEE Main": 101,
+    "JEE Advanced": 63,
+    "NEET": 92,
+    "IISER": 99,
+    "NEST": 97,
+    "BSc-MSc Dual": 79
+  }
+}
