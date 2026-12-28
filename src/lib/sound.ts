@@ -1,5 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Asset } from "expo-asset";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
+import * as Haptics from "expo-haptics";
+import { Platform } from "react-native";
 
 export type SoundKey = "tap" | "success" | "notify" | "alert";
 
@@ -13,12 +16,19 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
 const SOUND_PREF_KEY = "gyavu_sound_effects_enabled_v1";
 
 let soundEnabled = true;
-let initialized = false;
+let prefInitialized = false;
+let audioModeReady = false;
 const players: Partial<Record<SoundKey, AudioPlayer>> = {};
+const resolvedUris: Partial<Record<SoundKey, string>> = {};
 
+/**
+ * Lightweight startup init: ONLY loads user preference from AsyncStorage.
+ * Never allocates native AVPlayer / ExoPlayer instances at cold boot so
+ * Expo Go (iOS & Android) starts fast and never crashes on launch.
+ */
 export async function initSoundEngine(): Promise<void> {
-  if (initialized) return;
-  initialized = true;
+  if (prefInitialized) return;
+  prefInitialized = true;
 
   try {
     const stored = await AsyncStorage.getItem(SOUND_PREF_KEY);
@@ -28,7 +38,11 @@ export async function initSoundEngine(): Promise<void> {
   } catch {
     // default enabled
   }
+}
 
+async function ensureAudioMode(): Promise<void> {
+  if (audioModeReady || Platform.OS === "web") return;
+  audioModeReady = true;
   try {
     await setAudioModeAsync({
       playsInSilentMode: false,
@@ -36,18 +50,34 @@ export async function initSoundEngine(): Promise<void> {
       interruptionMode: "mixWithOthers",
     });
   } catch {
-    // Ignore on platforms where audio mode is unsupported (e.g. web)
+    // Ignore on platforms where audio mode cannot be changed
   }
+}
 
-  (Object.keys(SOUND_SOURCES) as SoundKey[]).forEach((key) => {
-    try {
-      const player = createAudioPlayer(SOUND_SOURCES[key]);
-      player.volume = key === "tap" ? 0.55 : 0.85;
-      players[key] = player;
-    } catch {
-      // Lazy fallback during playback
+async function getOrCreatePlayer(key: SoundKey): Promise<AudioPlayer | null> {
+  const existing = players[key];
+  if (existing) return existing;
+
+  try {
+    await ensureAudioMode();
+    let uri = resolvedUris[key];
+    if (!uri) {
+      const asset = Asset.fromModule(SOUND_SOURCES[key]);
+      if (!asset.localUri) {
+        await asset.downloadAsync();
+      }
+      uri = asset.localUri ?? asset.uri;
+      if (uri) resolvedUris[key] = uri;
     }
-  });
+
+    const source = uri ? { uri } : SOUND_SOURCES[key];
+    const player = createAudioPlayer(source);
+    player.volume = key === "tap" ? 0.55 : 0.85;
+    players[key] = player;
+    return player;
+  } catch {
+    return null;
+  }
 }
 
 export async function getSoundEffectsEnabled(): Promise<boolean> {
@@ -69,28 +99,29 @@ export async function setSoundEffectsEnabled(enabled: boolean): Promise<void> {
 
 export function playSound(key: SoundKey = "tap"): void {
   if (!soundEnabled) return;
-  try {
-    let player = players[key];
-    if (!player) {
-      player = createAudioPlayer(SOUND_SOURCES[key]);
-      player.volume = key === "tap" ? 0.55 : 0.85;
-      players[key] = player;
+
+  if (Platform.OS !== "web") {
+    if (key === "success") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } else if (key === "alert") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     }
-    player
-      .seekTo(0)
-      .then(() => {
-        player?.play();
-      })
-      .catch(() => {
-        try {
-          player?.play();
-        } catch {
-          // ignore
-        }
-      });
-  } catch {
-    // Audio feedback must never crash UI interactions
   }
+
+  void (async () => {
+    try {
+      const player = await getOrCreatePlayer(key);
+      if (!player) return;
+      try {
+        await player.seekTo(0);
+      } catch {
+        // ignore seek before load
+      }
+      player.play();
+    } catch {
+      // Audio feedback must never crash UI interactions
+    }
+  })();
 }
 
 export function releaseSoundEngine(): void {
@@ -102,5 +133,5 @@ export function releaseSoundEngine(): void {
     }
     delete players[key];
   });
-  initialized = false;
+  audioModeReady = false;
 }

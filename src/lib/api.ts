@@ -4,7 +4,13 @@ import { isSupabaseConfigured, supabase } from "./supabase";
 const RAW_API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
 
 export function getApiBaseUrl(): string {
-  if (RAW_API_BASE && !RAW_API_BASE.includes("your-gyavu-website")) {
+  if (
+    RAW_API_BASE &&
+    !RAW_API_BASE.includes("your-gyavu-website") &&
+    !RAW_API_BASE.includes("your-vercel-domain") &&
+    !RAW_API_BASE.includes("<") &&
+    !RAW_API_BASE.includes(">")
+  ) {
     return RAW_API_BASE;
   }
   return Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://localhost:3000";

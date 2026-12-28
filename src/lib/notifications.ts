@@ -32,24 +32,27 @@ export function initNotificationHandler(): void {
   if (handlerInitialized) return;
   handlerInitialized = true;
 
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
+  try {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
 
-  if (Platform.OS === "android") {
-    Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: "GYAVU Alerts & Study Reminders",
-      importance: Notifications.AndroidImportance.HIGH,
-      vibrationPattern: [0, 180, 120, 180],
-      lightColor: "#00B79E",
-      sound: "default",
-    }).catch(() => {});
+    if (Platform.OS === "android") {
+      Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+        name: "GYAVU Alerts & Study Reminders",
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 180, 120, 180],
+        lightColor: "#00B79E",
+        sound: "default",
+      }).catch(() => {});
+    }
+  } catch {
+    // Never crash startup if notification handler cannot initialize
   }
 }
 
@@ -88,6 +91,22 @@ export async function scheduleSundayTestReminder(): Promise<string | null> {
       await Notifications.cancelScheduledNotificationAsync(existingId).catch(() => {});
     }
 
+    const trigger: Notifications.NotificationTriggerInput =
+      Platform.OS === "android"
+        ? {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday: 1,
+            hour: 11,
+            minute: 45,
+            channelId: CHANNEL_ID,
+          }
+        : {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday: 1,
+            hour: 11,
+            minute: 45,
+          };
+
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title: "Sunday All-India Live Test Starts Soon",
@@ -95,13 +114,7 @@ export async function scheduleSundayTestReminder(): Promise<string | null> {
         sound: "default",
         data: { category: "sunday_test", route: "/(student)/live-test" },
       },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-        weekday: 1, // Sunday (1 = Sunday in Expo Notifications)
-        hour: 11,
-        minute: 45,
-        channelId: CHANNEL_ID,
-      },
+      trigger,
     });
 
     await AsyncStorage.setItem(SUNDAY_REMINDER_ID_KEY, id).catch(() => {});
