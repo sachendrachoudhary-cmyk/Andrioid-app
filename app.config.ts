@@ -4,6 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "GYAVU",
   slug: "gyavu",
+  owner: "devapps80",
   scheme: "gyavu",
   version: "1.0.0",
   orientation: "portrait",
@@ -77,7 +78,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       origin: false,
     },
     eas: {
-      projectId: process.env.EAS_PROJECT_ID ?? "",
+      projectId: process.env.EAS_PROJECT_ID || "de2632cd-6626-41cc-a635-562a7127e829",
     },
   },
 });

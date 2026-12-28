@@ -48,7 +48,7 @@ export function initNotificationHandler(): void {
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 180, 120, 180],
       lightColor: "#00B79E",
-      sound: "notify.wav",
+      sound: "default",
     }).catch(() => {});
   }
 }
@@ -92,7 +92,7 @@ export async function scheduleSundayTestReminder(): Promise<string | null> {
       content: {
         title: "Sunday All-India Live Test Starts Soon",
         body: "Your personalized 100-mark GYAVU All-India Test goes live at 12:00 PM IST. Ready to compete?",
-        sound: "alert.wav",
+        sound: "default",
         data: { category: "sunday_test", route: "/(student)/live-test" },
       },
       trigger: {
@@ -220,7 +220,7 @@ export async function dispatchUserNotification(params: {
       content: {
         title: params.title,
         body: params.body,
-        sound: soundKey === "alert" ? "alert.wav" : "notify.wav",
+        sound: "default",
         data: { category: params.category ?? "general", ...(params.metadata ?? {}) },
       },
       trigger: null,
