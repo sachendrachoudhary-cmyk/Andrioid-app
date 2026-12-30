@@ -1,7 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import { isMissingTableError, isSupabaseConfigured, supabase } from "./supabase";
+
+if (Platform.OS === "web") {
+  WebBrowser.maybeCompleteAuthSession();
+}
 
 export type UserRole = "student" | "teacher" | "parent";
 export type PlanTier = "free" | "pro" | "mentorship";
@@ -50,6 +56,44 @@ export interface SignUpInput {
   isVillageStudent?: boolean;
   subjects?: string[];
   experienceYears?: number;
+}
+
+export interface GoogleSignInInput {
+  role: UserRole;
+  classLevel?: string;
+  targetExam?: string;
+  isVillageStudent?: boolean;
+  parentWhatsapp?: string;
+  parentEmail?: string;
+  subjects?: string[];
+  experienceYears?: number;
+  linkedStudentEmail?: string;
+}
+
+function parseOAuthParams(url: string): Record<string, string> {
+  const params: Record<string, string> = {};
+  const queryStart = url.indexOf("?");
+  const hashStart = url.indexOf("#");
+
+  const extract = (segment: string) => {
+    for (const pair of segment.split("&")) {
+      if (!pair) continue;
+      const eq = pair.indexOf("=");
+      if (eq === -1) continue;
+      const key = decodeURIComponent(pair.slice(0, eq));
+      const val = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, " "));
+      params[key] = val;
+    }
+  };
+
+  if (queryStart !== -1) {
+    const queryEnd = hashStart !== -1 && hashStart > queryStart ? hashStart : url.length;
+    extract(url.slice(queryStart + 1, queryEnd));
+  }
+  if (hashStart !== -1) {
+    extract(url.slice(hashStart + 1));
+  }
+  return params;
 }
 
 export interface AuthResult {
@@ -127,6 +171,7 @@ export interface AuthContextValue {
   syncMessage: string | null;
   signIn: (input: SignInInput) => Promise<AuthResult>;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
+  signInWithGoogle: (input: GoogleSignInInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   updateProfile: (patch: Partial<UserProfile>) => Promise<{ ok: boolean; message?: string }>;
   refreshProfile: () => Promise<void>;
@@ -141,6 +186,7 @@ const AuthContext = createContext<AuthContextValue>({
   syncMessage: null,
   signIn: async () => ({ ok: false }),
   signUp: async () => ({ ok: false }),
+  signInWithGoogle: async () => ({ ok: false }),
   signOut: async () => {},
   updateProfile: async () => ({ ok: false }),
   refreshProfile: async () => {},
@@ -502,6 +548,237 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [persistSession]
   );
 
+  const signInWithGoogle = useCallback(
+    async (input: GoogleSignInInput): Promise<AuthResult> => {
+      if (!isSupabaseConfigured) {
+        return {
+          ok: false,
+          message: "Supabase is not configured in this environment. Check your .env variables.",
+        };
+      }
+
+      try {
+        const redirectTo =
+          Platform.OS === "web" && typeof window !== "undefined"
+            ? `${window.location.origin}/auth/callback`
+            : Linking.createURL("auth/callback");
+
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo,
+            skipBrowserRedirect: Platform.OS !== "web",
+            queryParams: {
+              access_type: "offline",
+              prompt: "select_account",
+            },
+          },
+        });
+
+        if (error || !data?.url) {
+          return {
+            ok: false,
+            message: error?.message || "Could not start Google Sign-In. Check Supabase Google provider settings.",
+          };
+        }
+
+        if (Platform.OS === "web") {
+          return { ok: true, message: "Redirecting to Google…" };
+        }
+
+        const browserResult = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+
+        if (browserResult.type !== "success" || !browserResult.url) {
+          return {
+            ok: false,
+            message:
+              browserResult.type === "cancel" || browserResult.type === "dismiss"
+                ? "Google Sign-In was cancelled."
+                : "Google Sign-In did not complete. Please try again.",
+          };
+        }
+
+        const params = parseOAuthParams(browserResult.url);
+        if (params.error || params.error_description) {
+          return {
+            ok: false,
+            message: params.error_description || params.error || "Google authentication failed.",
+          };
+        }
+
+        let authUser = null;
+        if (params.access_token && params.refresh_token) {
+          const { data: sessData, error: sessErr } = await supabase.auth.setSession({
+            access_token: params.access_token,
+            refresh_token: params.refresh_token,
+          });
+          if (sessErr) {
+            return { ok: false, message: sessErr.message || "Could not establish Google session." };
+          }
+          authUser = sessData.user ?? sessData.session?.user ?? null;
+        } else if (params.code) {
+          const { data: codeData, error: codeErr } = await supabase.auth.exchangeCodeForSession(
+            params.code
+          );
+          if (codeErr) {
+            return { ok: false, message: codeErr.message || "Could not exchange Google auth code." };
+          }
+          authUser = codeData.user ?? codeData.session?.user ?? null;
+        } else {
+          const { data: userData } = await supabase.auth.getUser();
+          authUser = userData.user ?? null;
+        }
+
+        if (!authUser || !authUser.email) {
+          return {
+            ok: false,
+            message: "Google did not return an email address for this account.",
+          };
+        }
+
+        const email = authUser.email.trim().toLowerCase();
+        const googleName = String(
+          authUser.user_metadata?.full_name ||
+            authUser.user_metadata?.name ||
+            email.split("@")[0]
+        ).trim();
+        const googleAvatar =
+          (authUser.user_metadata?.avatar_url as string | undefined) ||
+          (authUser.user_metadata?.picture as string | undefined) ||
+          null;
+
+        // Check existing profile for strict 3-role dashboard isolation
+        const { data: existingProfile, error: lookupErr } = await supabase
+          .from("profiles")
+          .select("*")
+          .or(`id.eq.${authUser.id},email.eq.${email}`)
+          .maybeSingle();
+
+        if (!lookupErr && existingProfile) {
+          const existing = existingProfile as UserProfile;
+          if (existing.role !== input.role) {
+            await supabase.auth.signOut().catch(() => {});
+            await logAuthEvent({
+              userId: existing.id,
+              email,
+              role: input.role,
+              action: "failed_login",
+            });
+            return {
+              ok: false,
+              message: `This Google account is registered as a ${existing.role}. Please switch the role selector to ${existing.role} to sign in.`,
+            };
+          }
+
+          const finalProfile: UserProfile = {
+            ...existing,
+            avatar_url: existing.avatar_url || googleAvatar,
+          };
+
+          if (!existing.avatar_url && googleAvatar) {
+            await supabase
+              .from("profiles")
+              .update({ avatar_url: googleAvatar })
+              .eq("id", existing.id)
+              .then(() => {}, () => {});
+          }
+
+          setSyncStatus("synced");
+          setSyncMessage(null);
+          await logAuthEvent({
+            userId: finalProfile.id,
+            email,
+            role: finalProfile.role,
+            action: "login",
+          });
+          await persistSession(finalProfile);
+          return { ok: true, profile: finalProfile };
+        }
+
+        // New Google user -> create profile under the selected dashboard role
+        let linkedStudentId: string | null = null;
+        if (input.role === "parent" && input.linkedStudentEmail) {
+          const { data: studentRow } = await supabase
+            .from("profiles")
+            .select("id")
+            .eq("email", input.linkedStudentEmail.trim().toLowerCase())
+            .eq("role", "student")
+            .maybeSingle();
+          if (studentRow?.id) {
+            linkedStudentId = String(studentRow.id);
+          }
+        }
+
+        const newProfile: UserProfile = {
+          id: authUser.id,
+          email,
+          full_name: googleName,
+          role: input.role,
+          avatar_url: googleAvatar,
+          phone: null,
+          parent_whatsapp: input.parentWhatsapp?.trim() || null,
+          parent_email: input.parentEmail?.trim().toLowerCase() || null,
+          linked_student_id: linkedStudentId,
+          target_exam: input.targetExam ?? "JEE Main",
+          class_level: input.classLevel ?? "12",
+          is_village_student: Boolean(input.isVillageStudent),
+          notifications_enabled: true,
+          plan_tier: "free",
+          subjects: input.subjects ?? (input.role === "teacher" ? ["Physics"] : []),
+          hourly_rate: 700,
+          experience_years: input.experienceYears ?? 0,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+
+        const { error: upsertErr } = await supabase.from("profiles").upsert(newProfile, {
+          onConflict: "email",
+        });
+
+        if (upsertErr) {
+          if (isMissingTableError(upsertErr)) {
+            setSyncStatus("migration_needed");
+            setSyncMessage("Supabase tables not migrated yet — Google session saved locally.");
+          } else {
+            setSyncStatus("local_cache");
+            setSyncMessage("Signed in with Google; profile sync pending.");
+          }
+        } else {
+          setSyncStatus("synced");
+          setSyncMessage(null);
+          await logAuthEvent({
+            userId: newProfile.id,
+            email,
+            role: newProfile.role,
+            action: "signup",
+          });
+          await supabase
+            .from("notifications")
+            .insert({
+              user_id: newProfile.id,
+              title: "Welcome to GYAVU",
+              body: `Signed in with Google. Your ${newProfile.role} workspace is ready for the 2027-2028 cycle.`,
+              category: "welcome",
+              sound_key: "success",
+            })
+            .then(() => {}, () => {});
+        }
+
+        await persistSession(newProfile);
+        return { ok: true, profile: newProfile };
+      } catch (err) {
+        return {
+          ok: false,
+          message:
+            err instanceof Error
+              ? err.message
+              : "Google Sign-In encountered an unexpected error.",
+        };
+      }
+    },
+    [persistSession]
+  );
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured) {
       await supabase.auth.signOut().catch(() => {});
@@ -570,11 +847,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       syncMessage,
       signIn,
       signUp,
+      signInWithGoogle,
       signOut,
       updateProfile,
       refreshProfile,
     }),
-    [user, isLoading, syncStatus, syncMessage, signIn, signUp, signOut, updateProfile, refreshProfile]
+    [
+      user,
+      isLoading,
+      syncStatus,
+      syncMessage,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      signOut,
+      updateProfile,
+      refreshProfile,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

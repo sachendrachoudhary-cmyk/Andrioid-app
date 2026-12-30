@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, useRouter, type Href } from "expo-router";
+import Svg, { Path } from "react-native-svg";
 import {
   AlertCircle,
   ArrowRight,
@@ -70,9 +71,32 @@ function routeForRole(role: UserRole): Href {
   return "/(student)" as Href;
 }
 
+function GoogleGLogo({ size = 18 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+      />
+      <Path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+      />
+      <Path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+      />
+      <Path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+      />
+    </Svg>
+  );
+}
+
 export default function AuthScreen() {
   const { colors, fonts } = useTheme();
-  const { user, isLoading, signIn, signUp } = useAuth();
+  const { user, isLoading, signIn, signUp, signInWithGoogle } = useAuth();
   const router = useRouter();
 
   const [role, setRole] = useState<UserRole>("student");
@@ -99,6 +123,7 @@ export default function AuthScreen() {
   const [linkedStudentEmail, setLinkedStudentEmail] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [switchBanner, setSwitchBanner] = useState<string | null>(null);
   const [suggestedRole, setSuggestedRole] = useState<UserRole | null>(null);
@@ -135,6 +160,55 @@ export default function AuthScreen() {
       }
       return [...prev, subj];
     });
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    setSwitchBanner(null);
+    setSuggestedRole(null);
+    setGoogleSubmitting(true);
+    try {
+      const parsedExp = Math.max(0, Math.min(50, Number.parseInt(experienceYears, 10) || 0));
+      const res = await signInWithGoogle({
+        role,
+        classLevel: role === "student" ? classLevel : undefined,
+        targetExam: role === "student" ? targetExam : undefined,
+        isVillageStudent: role === "student" ? isVillageStudent : false,
+        parentWhatsapp: role === "student" ? parentWhatsapp.trim() || undefined : undefined,
+        parentEmail: role === "student" ? parentEmail.trim().toLowerCase() || undefined : undefined,
+        subjects: role === "teacher" ? teacherSubjects : undefined,
+        experienceYears: role === "teacher" ? parsedExp : undefined,
+        linkedStudentEmail: role === "parent" ? linkedStudentEmail.trim().toLowerCase() || undefined : undefined,
+      });
+
+      if (res.ok && res.profile) {
+        playSound("success");
+        await dispatchUserNotification({
+          userId: res.profile.id,
+          title: "Signed in with Google",
+          body: `Welcome, ${res.profile.full_name}. Your private ${res.profile.role} dashboard is ready.`,
+          category: "account",
+          soundKey: "success",
+        }).catch(() => {});
+        router.replace(routeForRole(res.profile.role));
+        return;
+      }
+
+      if (!res.ok) {
+        playSound("alert");
+        const msgLower = (res.message ?? "").toLowerCase();
+        if (msgLower.includes("teacher") && role !== "teacher") {
+          setSuggestedRole("teacher");
+        } else if (msgLower.includes("parent") && role !== "parent") {
+          setSuggestedRole("parent");
+        } else if (msgLower.includes("student") && role !== "student") {
+          setSuggestedRole("student");
+        }
+        setErrorMsg(res.message ?? "Google Sign-In could not be completed.");
+      }
+    } finally {
+      setGoogleSubmitting(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -886,13 +960,13 @@ export default function AuthScreen() {
             {/* Primary Submit CTA */}
             <SoundPressable
               onPress={handleSubmit}
-              disabled={submitting}
+              disabled={submitting || googleSubmitting}
               sound="tap"
               style={[
                 styles.primaryBtn,
                 {
                   backgroundColor: colors.teal,
-                  opacity: submitting ? 0.72 : 1,
+                  opacity: submitting || googleSubmitting ? 0.72 : 1,
                 },
               ]}
             >
@@ -912,6 +986,55 @@ export default function AuthScreen() {
                       : `Create ${roleTitle} Account`}
                   </Text>
                   <ArrowRight size={18} color={colors.white} strokeWidth={2.4} />
+                </>
+              )}
+            </SoundPressable>
+
+            {/* Divider */}
+            <View style={styles.dividerRow}>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+              <Text
+                style={{
+                  fontFamily: fonts.bodyMedium,
+                  fontSize: 12,
+                  color: colors.textMuted,
+                }}
+              >
+                or continue with
+              </Text>
+              <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            </View>
+
+            {/* Google Sign-In CTA (Student / Teacher / Parent) */}
+            <SoundPressable
+              onPress={handleGoogleSignIn}
+              disabled={submitting || googleSubmitting}
+              sound="tap"
+              accessibilityRole="button"
+              accessibilityLabel={`Continue with Google as ${roleTitle}`}
+              style={[
+                styles.googleBtn,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: colors.borderStrong,
+                  opacity: submitting || googleSubmitting ? 0.72 : 1,
+                },
+              ]}
+            >
+              {googleSubmitting ? (
+                <ActivityIndicator size="small" color={colors.teal} />
+              ) : (
+                <>
+                  <GoogleGLogo size={18} />
+                  <Text
+                    style={{
+                      fontFamily: fonts.displayBold,
+                      fontSize: 14.5,
+                      color: colors.text,
+                    }}
+                  >
+                    Continue with Google ({roleTitle})
+                  </Text>
                 </>
               )}
             </SoundPressable>
@@ -1111,6 +1234,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     marginTop: 4,
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 2,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  googleBtn: {
+    height: 48,
+    borderRadius: 13,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
   },
   modeFooter: {
     flexDirection: "row",
